@@ -154,6 +154,7 @@ const activitySidebarPanel = 'sidebar-panel-activities'
 const activitySidebarPanelBodyContent = '#sidebar-panel-activities .sidebar-panel__body-content'
 const contextMenuAction = '//*[@id="oc-files-context-actions-context"]//span[text()="%s"]'
 const textEditorContentContainer = '#space-description-preview-preview'
+const textEditorInput = '[role="textbox"][aria-label="Text editor"]'
 const deletedFilesPermissionDeniedMessage = '#files-trashbin-forbidden'
 
 export const clickResource = async ({
@@ -644,7 +645,11 @@ export const getDocumentContent = async ({
       await focusOnlyOfficeEditor(page)
       break
     case application.textEditor:
-      return page.locator(textEditorContentContainer).innerText()
+      return page
+        .locator(textEditorInput)
+        .or(page.locator(textEditorContentContainer))
+        .first()
+        .innerText()
     default:
       throw new Error(
         `Editor should be either '${application.collabora}', '${application.onlyOffice}' or '${application.textEditor}' but found '${editor}'`
